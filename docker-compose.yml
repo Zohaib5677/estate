@@ -1,8 +1,9 @@
-version: '3.8'
-
 services:
   mongodb:
-    image: mongo:7.0
+    build:
+      context: ./db
+      dockerfile: Dockerfile
+    image: zohaib5677/estate-db:latest
     container_name: estate-mongo
     restart: unless-stopped
     volumes:
@@ -14,15 +15,16 @@ services:
     build:
       context: ./api
       dockerfile: Dockerfile
+    image: zohaib5677/estate-api:latest
     container_name: estate-api
     restart: unless-stopped
     ports:
       - "3000:3000"
     environment:
       - MONGO_URI=mongodb://mongodb:27017/estate
-      - JWT_SECRET=zohaib
+      - JWT_SECRET=${JWT_SECRET}
       - PORT=3000
-      - CORS_ORIGIN=http://localhost
+      - CORS_ORIGIN=http://localhost,http://localhost:30080
     depends_on:
       - mongodb
     networks:
@@ -32,6 +34,7 @@ services:
     build:
       context: ./client
       dockerfile: Dockerfile
+    image: zohaib5677/estate-client:latest
     container_name: estate-client
     restart: unless-stopped
     ports:

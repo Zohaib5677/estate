@@ -17,7 +17,7 @@ connectDB();
 
 const allowedOrigins = process.env.CORS_ORIGIN
   ? process.env.CORS_ORIGIN.split(',')
-  : ['http://localhost:5173', 'http://localhost', 'http://localhost:80'];
+  : ['http://localhost:5173', 'http://localhost:5174', 'http://localhost', 'http://localhost:80'];
 
 app.use(cors({
   origin: function (origin, callback) {
@@ -30,7 +30,10 @@ app.use(cors({
   credentials: true,
 }));
 
-
+app.get("/api/health", (req, res) => {
+  const ok = mongoose.connection.readyState === 1;
+  res.status(ok ? 200 : 503).json({ database: ok ? "connected" : "disconnected" });
+});
 
 app.use(express.json());
 app.use(cookieParser());  

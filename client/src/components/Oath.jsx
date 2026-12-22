@@ -15,6 +15,7 @@ export default function OAuth() {
   const handleSubmit = async () => {
     try {
         const provider=new GoogleAuthProvider();
+        provider.setCustomParameters({ prompt: 'select_account' });
         const auth=getAuth(app);
         const result=await signInWithPopup(auth,provider);
         console.log(result);
@@ -34,6 +35,13 @@ export default function OAuth() {
       toast.success('OAuth sign-in successful!');
       navigate('/');
     } catch (error) {
+      if (
+        error?.code === 'auth/popup-closed-by-user' ||
+        error?.code === 'auth/cancelled-popup-request'
+      ) {
+        toast.info('Sign-in cancelled.');
+        return;
+      }
       toast.error('OAuth sign-in failed. Please try again.');
       console.error('Error during OAuth sign-in:', error);
     }
