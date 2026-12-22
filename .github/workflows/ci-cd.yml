@@ -60,11 +60,19 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Install kubectl
-        uses: azure/setup-kubectl@v4
-      # GitHub's cloud runner cannot reach the Kubernetes cluster on the
-      # local Docker Desktop machine, so the pipeline validates the
-      # manifests here and the actual deployment is applied locally with:
-      #   kubectl apply -f k8s/
+      # The GitHub runner has no Kubernetes API server, so validate the
+      # manifests offline. Apply them locally with `kubectl apply -f k8s/`.
       - name: Validate Kubernetes manifests
-        run: kubectl apply --dry-run=client --validate=false -f k8s/
+        run: |
+          ruby -ryaml -e '
+            Dir.glob("k8s/*.yaml").each do |file|
+              YAML.load_stream(File.read(file)).each_with_index do |manifest, index|
+                valid = manifest.is_a?(Hash) &&
+                  manifest["apiVersion"] &&
+                  manifest["kind"] &&
+                  manifest["metadata"].is_a?(Hash) &&
+                  manifest["metadata"]["name"]
+                abort "#{file}: document #{index + 1} is not a Kubernetes manifest" unless valid
+              end
+            end
+          '
