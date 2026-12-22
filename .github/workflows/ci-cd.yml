@@ -67,4 +67,4 @@ jobs:
       # manifests here and the actual deployment is applied locally with:
       #   kubectl apply -f k8s/
       - name: Validate Kubernetes manifests
-        run: kubectl apply --dry-run=client --validate=false -f k8s/
+        run: kubectl kustomize k8s/ > /dev/null && echo "Kubernetes manifests render successfully"

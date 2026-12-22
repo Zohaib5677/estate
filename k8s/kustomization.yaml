@@ -1,0 +1,4 @@
+resources:
+  - mongodb.yaml
+  - api.yaml
+  - client.yaml
